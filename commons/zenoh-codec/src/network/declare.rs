@@ -974,7 +974,7 @@ where
         Ok((
             common::ext::WireExprType {
                 wire_expr: WireExpr {
-                    scope,
+                    scope: scope.into(),
                     suffix: suffix.into(),
                     mapping,
                 },

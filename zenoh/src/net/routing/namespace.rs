@@ -124,7 +124,7 @@ impl Primitives for Namespace {
 pub(crate) struct ENamespace {
     namespace: OwnedNonWildKeyExpr,
     primitives: Arc<dyn EPrimitives + Send + Send>,
-    incomplete_ingress_keyexpr_declarations: RwLock<HashMap<u16, String>>,
+    incomplete_ingress_keyexpr_declarations: RwLock<HashMap<u32, String>>,
     blocked_subscribers: RwLock<HashSet<u32>>,
     blocked_queryables: RwLock<HashSet<u32>>,
     blocked_tokens: RwLock<HashSet<u32>>,
@@ -147,7 +147,7 @@ impl ENamespace {
         }
     }
 
-    fn handle_namespace_ingress(&self, key_expr: &mut WireExpr, message_id: Option<u16>) -> bool {
+    fn handle_namespace_ingress(&self, key_expr: &mut WireExpr, message_id: Option<u32>) -> bool {
         if key_expr.scope != EMPTY_EXPR_ID && key_expr.mapping == Mapping::Receiver {
             return true;
         }

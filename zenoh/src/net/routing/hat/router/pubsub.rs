@@ -18,6 +18,7 @@ use std::{
 };
 
 use petgraph::graph::NodeIndex;
+use tracing::{error, info, trace, warn};
 use zenoh_protocol::{
     core::{key_expr::OwnedKeyExpr, WhatAmI, ZenohIdProto},
     network::{
@@ -87,7 +88,7 @@ fn send_sourced_subscription_to_net_children(
                         ));
                     }
                 }
-                None => tracing::trace!("Unable to find face for zid {}", net.graph[*child].zid),
+                None => trace!("Unable to find face for zid {}", net.graph[*child].zid),
             }
         }
     }
@@ -206,7 +207,7 @@ fn propagate_sourced_subscription(
                     tree_sid.index() as NodeId,
                 );
             } else {
-                tracing::trace!(
+                trace!(
                     "Propagating sub {}: tree for node {} sid:{} not yet ready",
                     res.expr(),
                     tree_sid.index(),
@@ -214,7 +215,7 @@ fn propagate_sourced_subscription(
                 );
             }
         }
-        None => tracing::error!(
+        None => error!(
             "Error propagating sub {}: cannot get index of {}!",
             res.expr(),
             source
@@ -410,7 +411,7 @@ fn send_forget_sourced_subscription_to_net_children(
                         ));
                     }
                 }
-                None => tracing::trace!("Unable to find face for zid {}", net.graph[*child].zid),
+                None => trace!("Unable to find face for zid {}", net.graph[*child].zid),
             }
         }
     }
@@ -545,7 +546,7 @@ fn propagate_forget_sourced_subscription(
                     Some(tree_sid.index() as NodeId),
                 );
             } else {
-                tracing::trace!(
+                trace!(
                     "Propagating forget sub {}: tree for node {} sid:{} not yet ready",
                     res.expr(),
                     tree_sid.index(),
@@ -553,7 +554,7 @@ fn propagate_forget_sourced_subscription(
                 );
             }
         }
-        None => tracing::error!(
+        None => error!(
             "Error propagating forget sub {}: cannot get index of {}!",
             res.expr(),
             source
@@ -796,7 +797,7 @@ pub(super) fn pubsub_tree_change(
     let net = match hat!(tables).get_net(net_type) {
         Some(net) => net,
         None => {
-            tracing::error!("Error accessing net in pubsub_tree_change!");
+            error!("Error accessing net in pubsub_tree_change!");
             return;
         }
     };
@@ -949,6 +950,7 @@ pub(crate) fn declare_sub_interest(
         let interest_id = Some(id);
         if let Some(res) = res.as_ref() {
             if aggregate {
+                info!("Aggr: Router subs: {:?}", hat!(tables).router_subs.iter().map(|r| r.expr()).collect::<Vec<_>>());
                 if hat!(tables).router_subs.iter().any(|sub| {
                     sub.context.is_some()
                         && sub.matches(res)
@@ -977,6 +979,14 @@ pub(crate) fn declare_sub_interest(
                     );
                 }
             } else {
+                // show contents of &hat!(tables).router_subs
+                info!("Router subs: {}", 
+                    hat!(tables).router_subs
+                    .iter()
+                    .map(|r| r.expr())
+                    .collect::<Vec<_>>()
+                    .join("\n"));
+
                 for sub in &hat!(tables).router_subs {
                     if sub.context.is_some()
                         && sub.matches(res)
@@ -1238,7 +1248,7 @@ impl HatPubSubTrait for HatCode {
                     }
                 }
             } else {
-                tracing::trace!("Tree for node sid:{} not yet ready", source);
+                trace!("Tree for node sid:{} not yet ready", source);
             }
         }
 
@@ -1247,7 +1257,7 @@ impl HatPubSubTrait for HatCode {
         if key_expr.ends_with('/') {
             return Arc::new(route);
         }
-        tracing::trace!(
+        trace!(
             "compute_data_route({}, {:?}, {:?})",
             key_expr,
             source,
@@ -1256,7 +1266,7 @@ impl HatPubSubTrait for HatCode {
         let key_expr = match OwnedKeyExpr::try_from(key_expr) {
             Ok(ke) => ke,
             Err(e) => {
-                tracing::warn!("Invalid KE reached the system: {}", e);
+                warn!("Invalid KE reached the system: {}", e);
                 return Arc::new(route);
             }
         };
@@ -1359,7 +1369,7 @@ impl HatPubSubTrait for HatCode {
                     }
                 }
             } else {
-                tracing::trace!("Tree for node sid:{} not yet ready", source);
+                trace!("Tree for node sid:{} not yet ready", source);
             }
         }
 
@@ -1367,7 +1377,7 @@ impl HatPubSubTrait for HatCode {
         if key_expr.ends_with('/') {
             return matching_subscriptions;
         }
-        tracing::trace!("get_matching_subscriptions({})", key_expr,);
+        trace!("get_matching_subscriptions({})", key_expr,);
 
         let res = Resource::get_resource(&tables.root_res, key_expr);
         let matches = res

@@ -1,0 +1,19 @@
+{
+  /// 节点模式：client 表示这是一个客户端，连接到本地 zenohd
+  mode: "client",
+
+  /// 连接到本地 zenohd 的端点
+  connect: {
+    endpoints: ["tcp/127.0.0.1:7449"]
+  },
+
+  /// 禁用多播发现，因为我们直接连接到本地 zenohd
+  scouting: {
+    multicast: {
+      enabled: false
+    }
+  },
+
+  /// 查询默认超时时间
+  queries_default_timeout: 10000
+}

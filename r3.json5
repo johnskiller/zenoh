@@ -1,0 +1,28 @@
+{
+  /// 节点模式：router
+  mode: "router",
+
+  /// 自定义 ZID - 路由器3的标识符
+  id: "33333333333333333333333333333333",
+
+  /// 监听端口配置 - 允许其他节点连接到此路由器
+  listen: {
+    endpoints: ["tcp/0.0.0.0:7449"]
+  },
+
+
+  /// 连接到 r2 路由器
+  connect: {
+    endpoints: ["tcp/127.0.0.1:7448"]
+  },
+
+  /// 禁用多播发现，因为我们直接连接到其他路由器
+  scouting: {
+    multicast: {
+      enabled: false
+    }
+  },
+
+  /// 查询默认超时时间
+  queries_default_timeout: 10000
+}
