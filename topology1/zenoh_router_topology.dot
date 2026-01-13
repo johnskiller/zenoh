@@ -1,0 +1,25 @@
+digraph ZenohRouterTopology {
+    rankdir=LR;
+    node [shape=box, style=filled, fillcolor=lightblue];
+    
+    a1 [label="a1\n(Router 1)"];
+    a2 [label="a2\n(Router 2)"];
+    a3 [label="a3\n(Router 3)"];
+    a4 [label="a4\n(Router 4)"];
+    a5 [label="a5\n(Router 5)"];
+    a6 [label="a6\n(Router 6)"];
+    a7 [label="a7\n(Router 7)"];
+    a8 [label="a8\n(Router 8)"];
+    a9 [label="a9\n(Router 9)"];
+    a10 [label="a10\n(Router 10)"];
+    
+    a1 -> a2 [label="100.50"];
+    a2 -> a3 [label="100.57"];
+    a3 -> a4 [label="100.58"];
+    a4 -> a5 [label="100.27"];
+    a5 -> a6 [label="100.47"];
+    a6 -> a7 [label="100.26"];
+    a7 -> a8 [label="100.53"];
+    a8 -> a9 [label="100.91"];
+    a9 -> a10 [label="100.29"];
+}

@@ -29,3 +29,8 @@ ci/valgrind-check/*.log
 
 # Code coverage reports
 *.profraw
+
+# Ignore logs directories in topology folders
+topology1/logs/
+topology2/logs/*.pid
+topology2/logs/*.log
