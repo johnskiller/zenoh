@@ -299,9 +299,18 @@ fn register_router_subscription(
         {
             res_hat_mut!(res).router_subs.insert(router);
             hat_mut!(tables).router_subs.insert(res.clone());
+            let subs = &hat!(tables).router_subs;
+            
+            // loop through all in subs
+            for s in subs.iter() {
+                tracing::info!("Current router_subs: {}", s.expr());
+            }  
         }
 
         // Propagate subscription to routers
+        if res.expr().starts_with("@local") {
+            return;
+        }
         propagate_sourced_subscription(tables, res, sub_info, Some(face), &router, WhatAmI::Router);
     }
     // Propagate subscription to peers
