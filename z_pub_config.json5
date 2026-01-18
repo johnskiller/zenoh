@@ -4,7 +4,8 @@
 
   /// 连接到本地 zenohd 的端点
   connect: {
-    endpoints: ["tcp/127.0.0.1:7447"]
+    endpoints: ["tcp/127.0.0.1:7456"] // r10
+    //endpoints: ["tcp/127.0.0.1:7447"] // r1
   },
 
   /// 禁用多播发现，因为我们直接连接到本地 zenohd

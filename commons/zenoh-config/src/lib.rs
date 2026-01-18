@@ -117,6 +117,21 @@ pub enum DownsamplingMessage {
     Query,
     Reply,
 }
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)] 
+pub struct LocalPubSubConf {
+    pub enabled: bool,
+    pub prefix: String,
+}
+
+impl Default for LocalPubSubConf {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            prefix: "@local".to_string(),
+        }
+    }
+}
 
 #[derive(Debug, Deserialize, Serialize, Clone)]
 #[serde(deny_unknown_fields)]
@@ -483,6 +498,8 @@ validated_struct::validator! {
             pub exit_on_failure: Option<ModeDependentValue<bool>>,
             pub retry: Option<connection_retry::ConnectionRetryModeDependentConf>,
         },
+        /// config for LocalPubSub feature
+        pub local_pubsub: LocalPubSubConf,
         /// Which endpoints to listen on.
         pub listen:
         ListenConfig {

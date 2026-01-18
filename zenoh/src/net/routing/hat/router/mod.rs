@@ -26,7 +26,7 @@ use std::{
 };
 
 use token::{token_linkstate_change, token_remove_node, undeclare_simple_token};
-use zenoh_config::{unwrap_or_default, ModeDependent, WhatAmI};
+use zenoh_config::{unwrap_or_default, LocalPubSubConf, ModeDependent, WhatAmI};
 use zenoh_protocol::{
     common::ZExtBody,
     core::ZenohIdProto,
@@ -181,6 +181,7 @@ struct HatTables {
     routers_trees_worker: TreesComputationWorker,
     linkstatepeers_trees_worker: TreesComputationWorker,
     router_peers_failover_brokering: bool,
+    pub(super) local_pubsub: LocalPubSubConf,
 }
 
 impl HatTables {
@@ -198,6 +199,7 @@ impl HatTables {
             routers_trees_worker: TreesComputationWorker::new(WhatAmI::Router),
             linkstatepeers_trees_worker: TreesComputationWorker::new(WhatAmI::Peer),
             router_peers_failover_brokering,
+            local_pubsub: LocalPubSubConf::default(),
         }
     }
 
@@ -355,8 +357,10 @@ impl HatBaseTrait for HatCode {
             .linkstate()
             .transport_weights()
             .clone();
+        let local_pubsub = config.local_pubsub.clone();
         drop(config_guard);
 
+        hat_mut!(tables).local_pubsub = local_pubsub;
         if router_full_linkstate | gossip {
             hat_mut!(tables).routers_net = Some(Network::new(
                 ROUTERS_NET_NAME.to_string(),
@@ -877,7 +881,9 @@ impl HatBaseTrait for HatCode {
                 .clone(),
             PEERS_NET_NAME,
         )?;
+        let local_pubsub = config.0.local_pubsub.clone();
         drop(config);
+        hat_mut!(tables).local_pubsub = local_pubsub;
         if let Some(net) = hat_mut!(tables).routers_net.as_mut() {
             if net.update_link_weights(router_link_weights) {
                 hat_mut!(tables).schedule_compute_trees(tables_ref.clone(), WhatAmI::Router);

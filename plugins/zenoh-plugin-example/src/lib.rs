@@ -191,6 +191,8 @@ async fn run(runtime: DynamicRuntime, selector: KeyExpr<'_>, flag: Arc<AtomicBoo
     debug!("Create Queryable on {}", selector);
     let queryable = session.declare_queryable(&selector).await.unwrap();
 
+    // declare a publisher
+    let publisher = session.declare_publisher("@local/mytopic").await.unwrap();
     // Plugin's event loop, while the flag is true
     while flag.load(Relaxed) {
         select!(
@@ -199,7 +201,13 @@ async fn run(runtime: DynamicRuntime, selector: KeyExpr<'_>, flag: Arc<AtomicBoo
                 let sample = sample.unwrap();
                 let payload = sample.payload().try_to_string().unwrap_or_else(|e| e.to_string().into());
                 info!("Received data ('{}': '{}')", sample.key_expr(), payload);
-                stored.insert(sample.key_expr().to_string(), sample);
+                stored.insert(sample.key_expr().to_string(), sample.clone());
+                // sample.key_exprよりfilteします
+                
+                // publish an notification about the new stored sample
+                let notify_payload = format!("Stored data ('{}': '{}')", sample.clone().key_expr(), payload);
+                publisher.put(&notify_payload).await.unwrap();
+                info!("Publish {} to &local/mytopic", notify_payload);
             },
             // on query received by the Queryable
             query = queryable.recv_async() => {

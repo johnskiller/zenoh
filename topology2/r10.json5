@@ -10,7 +10,11 @@
     endpoints: ["tcp/0.0.0.0:7456"]
   },
 
-
+  /// LocalPubSub config
+  local_pubsub: {
+    enabled: true,
+    prefix: "@localpubsub"
+  },
 
   /// 连接到 r5 路由器
   connect: {
@@ -23,13 +27,19 @@
       enabled: false
     }
   },
-  /// 订阅聚合配置
-  // aggregation: {
-  //   subscribers: [
-  //     "demo/example/**",
-  //     "test/**"
-  //   ]
-  // },
+
+  /// 启用插件加载
+  plugins_loading: {
+    enabled: true
+  },
+
+  /// 插件配置 - libzenoh_plugin_example
+  plugins: {
+    example: {
+      "storage-selector": "tenant_a/**"
+    }
+  },
+
   /// 查询默认超时时间
   queries_default_timeout: 10000
 }

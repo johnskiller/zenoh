@@ -32,5 +32,4 @@ ci/valgrind-check/*.log
 
 # Ignore logs directories in topology folders
 topology1/logs/
-topology2/logs/*.pid
-topology2/logs/*.log
+topology2/logs/

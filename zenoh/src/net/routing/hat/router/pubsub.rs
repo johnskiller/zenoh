@@ -307,10 +307,13 @@ fn register_router_subscription(
             }  
         }
 
+        // check config of localpubsub
+        
         // Propagate subscription to routers
-        if res.expr().starts_with("@local") {
+        if res.expr().starts_with(&hat!(tables).local_pubsub.prefix) {
             return;
         }
+        tracing::info!("LocalPubSub: {:?}", &hat!(tables).local_pubsub);
         propagate_sourced_subscription(tables, res, sub_info, Some(face), &router, WhatAmI::Router);
     }
     // Propagate subscription to peers
